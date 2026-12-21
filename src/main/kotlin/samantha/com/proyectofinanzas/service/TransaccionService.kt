@@ -31,11 +31,12 @@ class TransaccionService {
     lateinit var recurrenteRepository: TransaccionRecurrenteRepository
 
     // El historial: filtra por cuenta, estado y rango de fechas; lo más reciente primero
-    fun list(cuentaId: Long?, estado: EstadoTransaccion?, desde: LocalDate?, hasta: LocalDate?): List<Transaccion> {
+    fun list(cuentaId: Long?, estado: EstadoTransaccion?, desde: LocalDate?, hasta: LocalDate?, categoriaId: Long?): List<Transaccion> {
         val base = if (cuentaId == null) transaccionRepository.findAll()
         else transaccionRepository.findByCuentaId(cuentaId)
         return base
             .filter { estado == null || it.estado == estado }
+            .filter { categoriaId == null || it.categoriaId == categoriaId }
             .filter { desde == null || !it.fecha!!.isBefore(desde) }
             .filter { hasta == null || !it.fecha!!.isAfter(hasta) }
             .sortedByDescending { it.fecha }

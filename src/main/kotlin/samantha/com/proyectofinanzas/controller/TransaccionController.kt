@@ -23,9 +23,10 @@ class TransaccionController {
         @RequestParam(required = false) cuentaId: Long?,
         @RequestParam(required = false) estado: EstadoTransaccion?,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) desde: LocalDate?,
-        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) hasta: LocalDate?
+        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) hasta: LocalDate?,
+        @RequestParam(required = false) categoriaId: Long?
     ): List<Transaccion> {
-        return transaccionService.list(cuentaId, estado, desde, hasta)
+        return transaccionService.list(cuentaId, estado, desde, hasta, categoriaId)
     }
 
     @GetMapping("/{id}")

@@ -6,12 +6,17 @@ import org.springframework.stereotype.Service
 import org.springframework.web.server.ResponseStatusException
 import samantha.com.proyectofinanzas.model.Cuenta
 import samantha.com.proyectofinanzas.repository.CuentaRepository
+import samantha.com.proyectofinanzas.repository.UsuarioRepository
+import org.springframework.dao.DataIntegrityViolationException
 import java.math.BigDecimal
 
 @Service
 class CuentaService {
     @Autowired
     lateinit var cuentaRepository: CuentaRepository
+
+    @Autowired
+    lateinit var usuarioRepository: UsuarioRepository
 
     // Sin usuarioId trae todas las cuentas; con usuarioId, solo las de esa persona
     fun list(usuarioId: Long?): List<Cuenta> {
@@ -57,13 +62,21 @@ class CuentaService {
 
     fun remove(id: Long) {
         getById(id) // si no existe, ya lanzó el 404 y no borra nada
-        cuentaRepository.deleteById(id)
+        try {
+            cuentaRepository.deleteById(id)
+        } catch (ex: DataIntegrityViolationException) {
+            // Si ya tiene transacciones, tarjeta o préstamo, la base no la deja ir (409)
+            throw ResponseStatusException(HttpStatus.CONFLICT, "La cuenta tiene datos asociados")
+        }
     }
 
     // El portero: si falta algo importante, la cuenta no entra (400)
     private fun validar(cuenta: Cuenta) {
         if (cuenta.usuarioId == null) {
             throw ResponseStatusException(HttpStatus.BAD_REQUEST, "Falta el usuarioId")
+        }
+        if (!usuarioRepository.existsById(cuenta.usuarioId!!)) {
+            throw ResponseStatusException(HttpStatus.BAD_REQUEST, "El usuario no existe")
         }
         if (cuenta.nombre.isNullOrBlank()) {
             throw ResponseStatusException(HttpStatus.BAD_REQUEST, "El nombre no puede estar vacío")
